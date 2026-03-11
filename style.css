@@ -1,0 +1,264 @@
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080810;
+    --wall: #0d0d18;
+    --floor-glow: rgba(0,0,0,0);
+    --cone-color: rgba(0,0,0,0);
+    --bulb-color: #1a1a2e;
+    --bulb-glow: none;
+    --shade-outer: #1e1e2a;
+    --shade-inner: #131318;
+    --stem-color: #2a2a38;
+    --base-color: #222232;
+    --cord-color: #3a3a4e;
+    --label-color: rgba(255,255,255,0.12);
+    --hint-color: rgba(255,255,255,0.08);
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    overflow: hidden;
+    transition: background 1s ease;
+    cursor: default;
+    user-select: none;
+  }
+
+  body.lit {
+    --bg: #0b0b14;
+    --floor-glow: rgba(255, 190, 60, 0.18);
+    --cone-color: rgba(255, 200, 80, 0.22);
+    --bulb-color: #ffe066;
+    --bulb-glow: 0 0 18px 8px rgba(255,220,80,0.7), 0 0 60px 20px rgba(255,200,60,0.3);
+    --shade-outer: #b8922e;
+    --shade-inner: #d4a83a;
+    --stem-color: #3a3a50;
+    --base-color: #2e2e42;
+    --cord-color: #c8a040;
+    --label-color: rgba(255, 200, 80, 0.5);
+    --hint-color: rgba(255, 200, 80, 0.2);
+  }
+
+  /* Room atmosphere */
+  .room {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .room-wall {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 25%, var(--cone-color, rgba(0,0,0,0)) 0%, transparent 55%);
+    transition: background 1s ease;
+  }
+
+  .room-floor {
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 700px; height: 250px;
+    background: radial-gradient(ellipse at center bottom, var(--floor-glow) 0%, transparent 70%);
+    transition: background 1s ease;
+  }
+
+  /* Scene container */
+  .scene {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Label */
+  .label {
+    position: fixed;
+    top: 36px;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--label-color);
+    transition: color 1s ease;
+  }
+
+  /* Lamp SVG wrapper */
+  .lamp-wrap {
+    position: relative;
+    width: 260px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Light cone — CSS clip-path triangle below shade */
+  .light-cone {
+    position: absolute;
+    top: 118px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 110px solid transparent;
+    border-right: 110px solid transparent;
+    border-top: 280px solid var(--cone-color);
+    transition: border-top-color 0.8s ease;
+    pointer-events: none;
+    filter: blur(6px);
+    z-index: -1;
+  }
+
+  /* Shade */
+  .shade {
+    width: 180px;
+    height: 110px;
+    position: relative;
+    margin-bottom: 0;
+  }
+
+  .shade svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* Bulb */
+  .bulb {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--bulb-color);
+    box-shadow: var(--bulb-glow);
+    transition: background 0.4s ease, box-shadow 0.4s ease;
+    position: relative;
+    z-index: 2;
+    margin-top: -6px;
+  }
+
+  /* Stem */
+  .stem {
+    width: 6px;
+    height: 130px;
+    background: linear-gradient(to right, #1a1a28, var(--stem-color), #1a1a28);
+    border-radius: 3px;
+    transition: background 0.8s ease;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Base */
+  .base {
+    width: 110px;
+    height: 18px;
+    background: linear-gradient(to bottom, var(--base-color), #18181e);
+    border-radius: 50%;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    transition: background 0.8s ease;
+    position: relative;
+    z-index: 2;
+  }
+
+  .base::after {
+    content: '';
+    position: absolute;
+    bottom: -6px; left: 10%; width: 80%; height: 6px;
+    background: rgba(0,0,0,0.4);
+    border-radius: 50%;
+    filter: blur(4px);
+  }
+
+  /* Pull cord */
+  .cord-wrap {
+    position: absolute;
+    top: 108px;
+    right: 58px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: grab;
+    z-index: 10;
+    touch-action: none;
+  }
+
+  .cord-wrap:active { cursor: grabbing; }
+
+  .cord-line {
+    width: 2px;
+    background: linear-gradient(to bottom, var(--cord-color), rgba(200,160,64,0.4));
+    border-radius: 1px;
+    transition: background 0.8s ease;
+    transform-origin: top center;
+    height: 52px; /* controlled by JS */
+  }
+
+  .cord-bead {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--cord-color);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    transition: background 0.8s ease, transform 0.2s ease;
+    margin-top: 2px;
+  }
+
+  .cord-wrap:hover .cord-bead {
+    transform: scale(1.2);
+  }
+
+  /* Hint text */
+  .hint {
+    position: fixed;
+    bottom: 48px;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--hint-color);
+    transition: color 1s ease;
+  }
+
+  /* State text */
+  .state-text {
+    position: fixed;
+    bottom: 70px;
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: 0.15em;
+    color: var(--label-color);
+    transition: color 1s ease, opacity 0.5s ease;
+  }
+
+  /* Flicker animation */
+  @keyframes flicker {
+    0%   { opacity: 1; }
+    15%  { opacity: 0.2; }
+    25%  { opacity: 0.9; }
+    40%  { opacity: 0.1; }
+    55%  { opacity: 1; }
+    70%  { opacity: 0.4; }
+    85%  { opacity: 1; }
+    100% { opacity: 1; }
+  }
+
+  .flickering .bulb,
+  .flickering .light-cone,
+  .flickering .room-wall,
+  .flickering .room-floor {
+    animation: flicker 0.25s steps(1) forwards;
+  }
+
+  /* Shade trapezoid using SVG */
+  .shade-trap {
+    fill: var(--shade-outer);
+    transition: fill 0.8s ease;
+  }
+  .shade-trap-inner {
+    fill: var(--shade-inner);
+    transition: fill 0.8s ease;
+  }
